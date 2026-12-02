@@ -1804,7 +1804,8 @@ export function Glitch({
         position: "relative",
         width: "100%",
         height: "100%",
-        overflow: "auto",
+        // Landing is a locked viewport; auto overflow made the shell grow and scroll.
+        overflow: "hidden",
       }}
     >
       {children}
