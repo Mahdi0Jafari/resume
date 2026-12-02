@@ -1,63 +1,62 @@
-import HeaderTile from '@/components/bento/HeaderTile'
-import HeroTile from '@/components/bento/HeroTile'
-import SocialTile from '@/components/bento/SocialTile'
-import ProjectTile from '@/components/bento/ProjectTile'
-import EcosystemShowcase from '@/components/ecosystem/EcosystemShowcase'
-import TerminalTile from '@/components/bento/TerminalTile'
-import FloatingContact from '@/components/FloatingContact'
-import { getGitHubProjects } from '@/lib/api'
+import Link from 'next/link'
+import type { Metadata } from 'next'
 
-export const dynamic = 'force-dynamic'
+export const metadata: Metadata = {
+  title: {
+    absolute: 'Mahdi Jafari',
+  },
+  description: 'Personal site — currently being completed.',
+  alternates: {
+    canonical: 'https://mahdijafari.ir',
+  },
+  openGraph: {
+    title: 'Mahdi Jafari',
+    description: 'Personal site — currently being completed.',
+    url: 'https://mahdijafari.ir',
+    siteName: 'Mahdi Jafari',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Mahdi Jafari',
+    description: 'Personal site — currently being completed.',
+    creator: '@mahdi0jafari',
+  },
+}
 
-export default async function Home() {
-  const projects = await getGitHubProjects();
-  const topProjects = projects.slice(0, 3); // Take the top 3 projects sorted by stars
-
+export default function Home() {
   return (
-    <>
-      <FloatingContact />
-      <main className="bento-grid relative">
-        <HeaderTile />
-        <HeroTile />
-        <SocialTile />
-        
-        <EcosystemShowcase />
+    <main className="landing-shell relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16 sm:px-10">
+      <div className="landing-glow" aria-hidden />
 
-        {topProjects.length > 0 ? (
-          topProjects.map((project) => (
-            <ProjectTile 
-              key={project.id}
-              title={project.repo_name}
-              description={project.description || "No description provided."}
-              status="Production"
-              url={project.url}
-              tags={[...(project.languages && project.languages.length > 0 ? project.languages : ["Code"]), `⭐ ${project.stars}`]}
-            />
-          ))
-        ) : (
-          <div className="col-span-full md:col-span-2 lg:col-span-1 glass-effect p-8 rounded-3xl flex items-center justify-center card-glow h-[350px] text-brand-secondary">
-            Syncing agent databanks... 
-          </div>
-        )}
+      <div className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
+        <p className="landing-fade landing-fade-1 text-[11px] font-medium uppercase tracking-[0.28em] text-[#7a838c]">
+          Personal site
+        </p>
 
-        <TerminalTile />
+        <h1 className="landing-fade landing-fade-2 mt-7 font-landing-serif text-[2.75rem] font-normal italic leading-none tracking-[-0.02em] text-[#1a1d21] sm:text-6xl md:text-[4.25rem]">
+          Mahdi Jafari
+        </h1>
 
-        <a href="https://github.com/mahdi0jafari?tab=repositories" target="_blank" rel="noopener noreferrer" className="col-span-full glass-effect p-5 rounded-2xl flex flex-col md:flex-row justify-center items-center gap-2 md:gap-4 text-sm font-mono text-brand-secondary hover:text-brand-primary hover:border-brand-accent/30 transition-all duration-300 card-glow group cursor-pointer">
-          <span className="text-brand-accent group-hover:text-white transition-colors">&gt; cd ./archive && ls -la</span>
-          <span className="opacity-50 hidden md:inline">|</span>
-          <span>View {projects.length}+ other deployed projects & experiments &rarr;</span>
-        </a>
+        <p className="landing-fade landing-fade-3 mt-8 max-w-sm text-[15px] leading-relaxed text-[#5a636c] sm:text-base">
+          This page is being completed.
+          <br />
+          A quieter home is on the way.
+        </p>
 
-        <footer id="contact" className="col-span-full glass-effect p-8 rounded-3xl flex flex-col md:flex-row items-center justify-between card-glow gap-6">
-          <div className="text-center md:text-left">
-            <p className="text-xl font-bold mb-1">Let's build something future-proof.</p>
-            <p className="text-brand-secondary text-sm">Now accepting new system architecture design invitations.</p>
-          </div>
-          <a href="mailto:hello@mahdijafari.ir" className="px-8 py-4 bg-white text-black font-bold rounded-2xl hover:bg-brand-accent hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all duration-300 w-full md:w-auto text-center">
-            Deploy Message
-          </a>
-        </footer>
-      </main>
-    </>
+        <div className="landing-fade landing-fade-4 mt-14">
+          <Link
+            href="/studio"
+            className="inline-flex items-center gap-2 border-b border-[#1a1d21]/25 pb-0.5 text-sm text-[#1a1d21] transition-colors duration-300 hover:border-[#1a1d21] hover:text-[#000]"
+          >
+            Previous version
+            <span aria-hidden className="translate-y-px">
+              →
+            </span>
+          </Link>
+        </div>
+      </div>
+    </main>
   )
 }

@@ -48,11 +48,10 @@ const lalezar = Lalezar({
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
-  weight: '700',
-  style: 'italic',
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
   variable: '--font-playfair',
   display: 'swap',
-  preload: false,
 })
 
 const anton = Anton({
@@ -66,28 +65,16 @@ const anton = Anton({
 export const metadata: Metadata = {
   metadataBase: new URL('https://mahdijafari.ir'),
   title: {
-    default: 'Mahdi Jafari | AI-Native Systems Architect',
+    default: 'Mahdi Jafari',
     template: '%s | Mahdi Jafari'
   },
-  description: 'AI-Native Systems Architect specializing in distributed systems, multi-agent orchestration, and high-performance production ecosystems.',
+  description: 'Personal site of Mahdi Jafari — currently being completed.',
   keywords: [
     'Mahdi Jafari',
     'مهدی جعفری',
     'محمدمهدی جعفری',
     'Mohammad Mahdi Jafari',
     'mahdi0jafari',
-    'Systems Architect',
-    'Distributed Systems',
-    'Software Engineer',
-    'AI Agents',
-    'Agentic Workflow',
-    'FastAPI',
-    'Next.js 15',
-    'LangGraph',
-    'Khonshu',
-    'Najvagram',
-    'Lyraz',
-    'Autonomous Systems'
   ],
   alternates: {
     canonical: 'https://mahdijafari.ir',
@@ -96,28 +83,19 @@ export const metadata: Metadata = {
   creator: 'Mahdi Jafari',
   publisher: 'Mahdi Jafari',
   openGraph: {
-    title: 'Mahdi Jafari | AI-Native Systems Architect',
-    description: 'AI-Native Systems Architect specializing in distributed systems and autonomous agent orchestration.',
+    title: 'Mahdi Jafari',
+    description: 'Personal site of Mahdi Jafari — currently being completed.',
     url: 'https://mahdijafari.ir',
     siteName: 'Mahdi Jafari',
     locale: 'en_US',
-    type: 'profile',
-    images: [
-      {
-        url: 'https://mahdijafari.ir/opengraph-image',
-        width: 1200,
-        height: 630,
-        alt: 'Mahdi Jafari | AI-Native Systems Architect & Software Engineer'
-      }
-    ]
+    type: 'website',
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Mahdi Jafari | AI-Native Systems Architect',
-    description: 'AI-Native Systems Architect specializing in distributed systems and autonomous agent orchestration.',
+    card: 'summary',
+    title: 'Mahdi Jafari',
+    description: 'Personal site of Mahdi Jafari — currently being completed.',
     creator: '@mahdi0jafari',
     site: '@mahdi0jafari',
-    images: ['https://mahdijafari.ir/opengraph-image']
   },
   robots: {
     index: true,
@@ -154,8 +132,8 @@ export default function RootLayout({
         ],
         "url": "https://mahdijafari.ir",
         "image": "https://mahdijafari.ir/profile.jpg",
-        "jobTitle": "AI-Native Systems Architect & Software Engineer",
-        "description": "Specializing in distributed systems, autonomous agent orchestration, and scalable high-performance production ecosystems.",
+        "jobTitle": "Builder",
+        "description": "Mahdi Jafari — personal site and selected work.",
         "sameAs": [
           "https://github.com/mahdi0jafari",
           "https://www.linkedin.com/in/mahdi0jafari/",
@@ -199,8 +177,8 @@ export default function RootLayout({
         "@type": "WebSite",
         "@id": "https://mahdijafari.ir/#website",
         "url": "https://mahdijafari.ir",
-        "name": "Mahdi Jafari | AI-Native Systems Architect",
-        "description": "Official engineering hub and production ecosystem of Mahdi Jafari.",
+        "name": "Mahdi Jafari",
+        "description": "Personal site of Mahdi Jafari.",
         "publisher": { "@id": "https://mahdijafari.ir/#person" }
       },
       {
@@ -337,7 +315,7 @@ export default function RootLayout({
         lalezar.variable,
         playfair.variable,
         anton.variable,
-        "antialiased selection:bg-brand-accent selection:text-brand-background px-4 py-6 md:px-12 md:py-12 max-w-[1400px] mx-auto font-sans"
+        "antialiased font-sans"
       )}>
         <script
           type="application/ld+json"

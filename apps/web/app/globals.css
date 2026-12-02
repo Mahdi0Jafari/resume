@@ -31,10 +31,60 @@
 }
 
 body {
-  background-color: #050505;
-  color: #FFFFFF;
+  background-color: #eef1f3;
+  color: #1a1d21;
   overflow-x: hidden;
   overscroll-behavior-y: none;
+}
+
+.studio-shell {
+  background-color: #050505;
+  color: #ffffff;
+}
+
+.landing-shell {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -10%, rgba(255, 255, 255, 0.95), transparent 55%),
+    radial-gradient(ellipse 55% 45% at 88% 88%, rgba(186, 202, 214, 0.32), transparent 50%),
+    radial-gradient(ellipse 45% 40% at 8% 78%, rgba(176, 188, 198, 0.22), transparent 45%),
+    linear-gradient(180deg, #f5f7f8 0%, #e8ecef 100%);
+}
+
+.landing-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 18% 12% auto;
+  height: 42%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.6), transparent 70%);
+  filter: blur(28px);
+}
+
+.landing-fade {
+  opacity: 0;
+  animation: landing-in 0.9s ease forwards;
+}
+
+.landing-fade-1 { animation-delay: 0.05s; }
+.landing-fade-2 { animation-delay: 0.18s; }
+.landing-fade-3 { animation-delay: 0.34s; }
+.landing-fade-4 { animation-delay: 0.5s; }
+
+@keyframes landing-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-fade {
+    opacity: 1;
+    animation: none;
+  }
 }
 
 /* Base grid layout class used in main Bento container */
