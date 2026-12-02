@@ -27,15 +27,15 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="landing-shell relative flex min-h-[100dvh] flex-col items-center justify-center px-6 py-16 sm:px-10">
+    <main className="landing-shell relative flex w-full min-h-[100dvh] flex-col items-center justify-center overflow-x-hidden px-6 py-16 sm:px-10">
       <div className="landing-glow" aria-hidden />
 
-      <div className="relative z-10 flex w-full max-w-xl flex-col items-center text-center">
-        <p className="landing-fade landing-fade-1 text-[11px] font-medium uppercase tracking-[0.28em] text-[#7a838c]">
+      <div className="relative z-10 flex w-full max-w-xl flex-col items-center px-1 text-center">
+        <p className="landing-fade landing-fade-1 text-[11px] font-medium uppercase tracking-[0.18em] text-[#7a838c] sm:tracking-[0.28em]">
           Personal site
         </p>
 
-        <h1 className="landing-fade landing-fade-2 mt-7 font-landing-serif text-[2.75rem] font-normal italic leading-none tracking-[-0.02em] text-[#1a1d21] sm:text-6xl md:text-[4.25rem]">
+        <h1 className="landing-fade landing-fade-2 mt-7 max-w-full font-landing-serif text-[clamp(2rem,9vw,4.25rem)] font-normal italic leading-[1.05] tracking-[-0.02em] text-[#1a1d21]">
           Mahdi Jafari
         </h1>
 
