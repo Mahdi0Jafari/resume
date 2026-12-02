@@ -11,6 +11,7 @@ import {
 } from 'next/font/google'
 import clsx from 'clsx'
 import type { Metadata } from 'next'
+import Analytics from '@/components/Analytics'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -323,6 +324,7 @@ export default function RootLayout({
             __html: JSON.stringify(jsonLd)
           }}
         />
+        <Analytics />
         {children}
       </body>
     </html>
