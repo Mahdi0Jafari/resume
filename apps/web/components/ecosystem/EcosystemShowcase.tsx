@@ -1,6 +1,35 @@
 'use client'
 
 import { useState } from 'react'
+import {
+  Activity,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+  AudioLines,
+  Brain,
+  Check,
+  CircleCheck,
+  Compass,
+  Crosshair,
+  Disc3,
+  EyeOff,
+  Flame,
+  Globe,
+  History,
+  Home,
+  KeyRound,
+  MapPin,
+  Mic,
+  Navigation,
+  Send,
+  Shield,
+  Sparkles,
+  Star,
+  TrainFront,
+} from 'lucide-react'
+
+const eco = { className: 'eco-icon', 'aria-hidden': true as const }
 
 type Category = 'all' | 'ai' | 'social' | 'tools'
 
@@ -84,7 +113,7 @@ export default function EcosystemShowcase() {
 
           {/*  Telegram Bot Badge  */}
           <div className="lyraz-bot-badge">
-            <i className="ri-telegram-fill" style={{ color: "#2AABEE" }}></i>
+            <Send {...eco} style={{ color: "#2AABEE" }} />
             <span>@LyrazBot</span>
           </div>
         </div>
@@ -97,11 +126,11 @@ export default function EcosystemShowcase() {
         {/*  Exact Satellite Chips from Lyraz Landing  */}
         <div className="lyraz-satellite-row">
           <div className="lyraz-satellite-chip">
-            <i className="ri-disc-line" style={{ color: "#84cc16" }}></i>
+            <Disc3 {...eco} style={{ color: "#84cc16" }} />
             <span>Lossless 320K</span>
           </div>
           <div className="lyraz-satellite-chip">
-            <i className="ri-mic-line" style={{ color: "#9333ea" }}></i>
+            <Mic {...eco} style={{ color: "#9333ea" }} />
             <span>Live Lyrics</span>
           </div>
           <div className="lyraz-satellite-chip">
@@ -127,7 +156,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="lyraz-btn-lime">
             <span>OPEN WEB PLAYER</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -150,7 +179,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="najva-status-pill">
-            <i className="ri-subway-fill"></i>
+            <TrainFront {...eco} />
             <span>قطار غریبه‌ها</span>
           </div>
         </div>
@@ -173,21 +202,21 @@ export default function EcosystemShowcase() {
           <div className="najva-shimmer"></div>
           <div className="najva-entry-left">
             <div className="najva-key-circle">
-              <i className="ri-key-2-fill"></i>
+              <KeyRound {...eco} />
             </div>
             <div className="najva-entry-text-group">
               <span className="najva-entry-title">ورود به کوپه / Enter Compartment</span>
               <span className="najva-entry-sub">با کلید عبور (Access Key) • HKDF-AES256</span>
             </div>
           </div>
-          <i className="ri-arrow-right-line najva-entry-arrow"></i>
+          <ArrowRight {...eco} className="eco-icon najva-entry-arrow" />
         </div>
 
         {/*  Najvagram Exact Central Station Radar Slice (from landing.html)  */}
         <div className="najva-station-slice">
           <div className="najva-station-left">
             <div className="najva-radar-avatar">
-              <i className="ri-global-line"></i>
+              <Globe {...eco} />
               <div className="najva-radar-dot-wrap">
                 <span className="najva-ping"></span>
                 <span className="najva-dot"></span>
@@ -196,7 +225,7 @@ export default function EcosystemShowcase() {
             <div className="najva-station-info">
               <span className="najva-station-title">ایستگاه مرکزی</span>
               <span className="najva-station-meta">
-                <i className="ri-eye-off-line"></i>
+                <EyeOff {...eco} />
                 <span>ناشناس مطلق • Live Transit</span>
               </span>
             </div>
@@ -214,7 +243,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="najva-launch-action">
             <span>BOARD TRANSIT</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -242,7 +271,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="khonshu-latency-badge">
-            <i className="ri-pulse-line"></i>
+            <Activity {...eco} />
             <span>14ms • CORTEX_WS</span>
           </div>
         </div>
@@ -254,7 +283,7 @@ export default function EcosystemShowcase() {
             <div className="khonshu-balance-val-row">
               <span className="khonshu-balance-val">$128,450.00</span>
               <span className="khonshu-pnl-chip">
-                <i className="ri-arrow-up-line"></i>
+                <ArrowUp {...eco} />
                 <span>+24.80%</span>
               </span>
             </div>
@@ -274,11 +303,11 @@ export default function EcosystemShowcase() {
             </div>
             <div className="khonshu-systemic-chips">
               <span className="khonshu-badge-in-trade">
-                <i className="ri-crosshair-2-line"></i>
+                <Crosshair {...eco} />
                 <span>IN TRADE</span>
               </span>
               <span className="khonshu-badge-vol-shock">
-                <i className="ri-sound-module-line"></i>
+                <AudioLines {...eco} />
                 <span>VOL SHOCK</span>
               </span>
             </div>
@@ -315,7 +344,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="khonshu-btn-indigo">
             <span>OPEN TERMINAL</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -338,7 +367,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="donespace-status-badge">
-            <i className="ri-home-smile-line"></i>
+            <Home {...eco} />
             <span>Household OS</span>
           </div>
         </div>
@@ -359,16 +388,16 @@ export default function EcosystemShowcase() {
           {/*  Active Queue Col  */}
           <div className="donespace-queue-col">
             <span className="donespace-queue-title">
-              <i className="ri-checkbox-circle-line"></i>
+              <CircleCheck {...eco} />
               <span>Active Queue</span>
             </span>
             <div className="donespace-task-item">
-              <span className="donespace-check-box done"><i className="ri-check-line"></i></span>
+              <span className="donespace-check-box done"><Check {...eco} /></span>
               <span className="donespace-task-text done">Vacuum living room</span>
               <span className="donespace-avatar-chip">J</span>
             </div>
             <div className="donespace-task-item">
-              <span className="donespace-check-box done"><i className="ri-check-line"></i></span>
+              <span className="donespace-check-box done"><Check {...eco} /></span>
               <span className="donespace-task-text done">Load dishwasher</span>
               <span className="donespace-avatar-chip yellow">A</span>
             </div>
@@ -412,7 +441,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="donespace-btn-yellow">
             <span>OPEN DASHBOARD</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -440,7 +469,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="m0j-status-badge">
-            <i className="ri-compass-3-line"></i>
+            <Compass {...eco} />
             <span>8-DOMAIN SCAFFOLD</span>
           </div>
         </div>
@@ -460,7 +489,7 @@ export default function EcosystemShowcase() {
         <div className="m0j-matrix-slice">
           <div className="m0j-matrix-top-row">
             <span className="m0j-level-badge">
-              <i className="ri-shield-star-line"></i>
+              <Shield {...eco} />
               <span>ARCHITECT RANK // TIER 4</span>
             </span>
             <span className="m0j-xp-counter">3,420 XP • 84.6% BASELINE</span>
@@ -518,7 +547,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="m0j-btn-lavender">
             <span>ENTER MATRIX</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -541,7 +570,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="ankisynth-status-badge">
-            <i className="ri-sparkling-2-line"></i>
+            <Sparkles {...eco} />
             <span>Gemini 3.1 Flash // FORGE</span>
           </div>
         </div>
@@ -562,7 +591,7 @@ export default function EcosystemShowcase() {
           <div className="ankisynth-forge-header">
             <span className="ankisynth-mode-tag">FORGE MODE: ACTIVE</span>
             <span className="ankisynth-ai-engine">
-              <i className="ri-brain-line"></i>
+              <Brain {...eco} />
               <span>Ingesting Source Text</span>
             </span>
           </div>
@@ -588,7 +617,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="ankisynth-btn-rose">
             <span>⌘ + ↵ FORGE DECK</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -614,7 +643,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="fanus-status-badge">
-            <i className="ri-candle-fill"></i>
+            <Flame {...eco} />
             <span>گوشه دنج خاطرات</span>
           </div>
         </div>
@@ -636,7 +665,7 @@ export default function EcosystemShowcase() {
           {/*  1. Live Archive Memorial Box Slice (.archive-container)  */}
           <div className="fanus-archive-slice">
             <span className="fanus-archive-badge">
-              <i className="ri-history-line"></i>
+              <History {...eco} />
               <span>پناهگاه کلمات در دل شب</span>
             </span>
             <p className="fanus-archive-text">
@@ -650,7 +679,7 @@ export default function EcosystemShowcase() {
             <div className="fanus-post-meta">
               <span>۰۰:۲۱ بامداد • دیوار شعله‌ها</span>
               <span className="fanus-candle-reaction">
-                <i className="ri-fire-fill"></i>
+                <Flame {...eco} />
                 <span>شمع روشن شد</span>
               </span>
             </div>
@@ -667,7 +696,7 @@ export default function EcosystemShowcase() {
           </div>
           <span className="fanus-btn-amber">
             <span>ورود به فانوس</span>
-            <i className="ri-arrow-right-up-line"></i>
+            <ArrowUpRight {...eco} />
           </span>
         </div>
 
@@ -690,7 +719,7 @@ export default function EcosystemShowcase() {
             </div>
           </div>
           <div className="cowork-status-badge">
-            <i className="ri-map-pin-2-fill"></i>
+            <MapPin {...eco} />
             <span>۳۴۰+ فضا • نشان API</span>
           </div>
         </div>
@@ -714,14 +743,14 @@ export default function EcosystemShowcase() {
               <span>آبی سفید فناپ • اصفهان</span>
             </span>
             <span className="cowork-rating-tag">
-              <i className="ri-star-fill"></i>
+              <Star {...eco} />
               <span>۴.۹ (۱۴۲ نظر)</span>
             </span>
           </div>
 
           {/*  Address snippet  */}
           <div style={{ fontSize: "0.72rem", color: "#94a3b8", display: "flex", alignItems: "center", gap: "4px" }}>
-            <i className="ri-map-pin-line" style={{ color: "#0089B0" }}></i>
+            <MapPin {...eco} style={{ color: "#0089B0" }} />
             <span>اصفهان، خ آمادگاه، روبروی هتل عباسی</span>
           </div>
 
@@ -736,12 +765,12 @@ export default function EcosystemShowcase() {
           {/*  Bottom Routing Meta  */}
           <div className="cowork-space-footer-row">
             <span className="cowork-status-live">
-              <i className="ri-checkbox-circle-fill"></i>
+              <CircleCheck {...eco} />
               <span>پذیرش و رزرواسیون فعال</span>
             </span>
             <span className="cowork-routing-hint">
               <span>مسیریابی با نشان</span>
-              <i className="ri-navigation-fill"></i>
+              <Navigation {...eco} />
             </span>
           </div>
         </div>

@@ -1,10 +1,18 @@
 import './globals.css'
 import './ecosystem-cards.css'
-import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import {
+  Anton,
+  Inter,
+  JetBrains_Mono,
+  Lalezar,
+  Playfair_Display,
+  Space_Grotesk,
+  Vazirmatn,
+} from 'next/font/google'
 import clsx from 'clsx'
 import type { Metadata } from 'next'
 
-const inter = Inter({ 
+const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
@@ -20,6 +28,39 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-space-grotesk',
   display: 'swap',
+})
+
+/** Ecosystem card fonts — preload false so they don't compete with first paint */
+const vazirmatn = Vazirmatn({
+  subsets: ['arabic', 'latin'],
+  variable: '--font-vazirmatn',
+  display: 'swap',
+  preload: false,
+})
+
+const lalezar = Lalezar({
+  weight: '400',
+  subsets: ['arabic', 'latin'],
+  variable: '--font-lalezar',
+  display: 'swap',
+  preload: false,
+})
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: '700',
+  style: 'italic',
+  variable: '--font-playfair',
+  display: 'swap',
+  preload: false,
+})
+
+const anton = Anton({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-anton',
+  display: 'swap',
+  preload: false,
 })
 
 export const metadata: Metadata = {
@@ -288,16 +329,14 @@ export default function RootLayout({
 
   return (
     <html lang="en" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hanken+Grotesk:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Lalezar&family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700;800&family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" />
-      </head>
       <body className={clsx(
-        inter.variable, 
+        inter.variable,
         jetbrainsMono.variable,
         spaceGrotesk.variable,
+        vazirmatn.variable,
+        lalezar.variable,
+        playfair.variable,
+        anton.variable,
         "antialiased selection:bg-brand-accent selection:text-brand-background px-4 py-6 md:px-12 md:py-12 max-w-[1400px] mx-auto font-sans"
       )}>
         <script
