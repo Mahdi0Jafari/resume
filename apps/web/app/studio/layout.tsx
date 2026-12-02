@@ -19,8 +19,10 @@ export default function StudioLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="studio-shell selection:bg-brand-accent selection:text-brand-background px-4 py-6 md:px-12 md:py-12 max-w-[1400px] mx-auto min-h-screen">
-      {children}
+    <div className="studio-shell selection:bg-brand-accent selection:text-brand-background min-h-screen w-full">
+      <div className="mx-auto max-w-[1400px] px-4 py-6 md:px-12 md:py-12">
+        {children}
+      </div>
     </div>
   )
 }
