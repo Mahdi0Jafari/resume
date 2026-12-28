@@ -16,7 +16,7 @@ const BOOP: Frame[] = [
 const HAIR: Frame[] = [{ eyes: 'think', mouth: 'rest', ms: 1300 }]
 
 /** How he answers being poked and tickled. */
-export function useReactions() {
+export function useReactions(onGlitch: (strong: boolean) => void) {
   const [frame, setFrame] = useState<Frame | null>(null)
   const [shake, setShake] = useState<'' | 'giggle' | 'laugh'>('')
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -30,6 +30,9 @@ export function useReactions() {
   const play = useCallback((frames: Frame[], shaking: '' | 'giggle' | 'laugh' = '') => {
     clear()
     setShake(shaking)
+    // Glitch only at the peaks: a real laugh, or the surprise of a boop.
+    if (frames === LAUGH) onGlitch(true)
+    if (frames === BOOP) onGlitch(false)
     let at = 0
     timers.current = frames.map((next) => {
       const timer = setTimeout(() => setFrame(next), at)
@@ -43,7 +46,7 @@ export function useReactions() {
       }, at)
     )
     busyUntil.current = Date.now() + at
-  }, [])
+  }, [onGlitch])
 
   // Tickling again soon after a giggle tips him into a real laugh.
   const tickle = useCallback(() => {

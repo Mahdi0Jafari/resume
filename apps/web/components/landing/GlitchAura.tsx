@@ -4,7 +4,12 @@ import { useEffect, useRef } from 'react'
 
 const COLORS = ['rgba(255,46,85,0.6)', 'rgba(0,190,215,0.55)', 'rgba(26,29,33,0.3)']
 
+export type Hit = { id: number; strong: boolean }
+
 type Props = {
+  /** A reaction worth a glitch of its own. */
+  hit: Hit
+
   /** A new value fires a burst. */
   pulse: string
   /** Also fire a burst every few seconds. */
@@ -12,9 +17,9 @@ type Props = {
 }
 
 /** Glitch slices drawn behind the character, so they never cross the face. */
-export default function GlitchAura({ pulse, ambient }: Props) {
+export default function GlitchAura({ pulse, ambient, hit }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const burstRef = useRef<() => void>(() => {})
+  const burstRef = useRef<(ticks?: number, bars?: number) => void>(() => {})
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -24,17 +29,17 @@ export default function GlitchAura({ pulse, ambient }: Props) {
 
     let frame: ReturnType<typeof setInterval> | undefined
 
-    burstRef.current = () => {
+    burstRef.current = (duration = 8, bars = 16) => {
       clearInterval(frame)
       const w = (canvas.width = canvas.clientWidth)
       const h = (canvas.height = canvas.clientHeight)
-      let ticks = 8
+      let ticks = duration
 
       frame = setInterval(() => {
         ctx.clearRect(0, 0, w, h)
         if (--ticks <= 0) return clearInterval(frame)
 
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < bars; i++) {
           const width = w * (0.04 + Math.random() * 0.2)
           // Alternate sides, hugging the silhouette.
           const offset = w * (0.08 + Math.random() * 0.2)
@@ -52,6 +57,10 @@ export default function GlitchAura({ pulse, ambient }: Props) {
   }, [])
 
   useEffect(() => burstRef.current(), [pulse])
+
+  useEffect(() => {
+    if (hit.id) burstRef.current(hit.strong ? 22 : 5, hit.strong ? 30 : 14)
+  }, [hit])
 
   useEffect(() => {
     if (!ambient) return

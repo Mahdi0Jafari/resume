@@ -18,18 +18,18 @@ const SPOTS: { spot: Spot; label: string; box: Record<string, string> }[] = [
   { spot: 'hair', label: 'Touch his hair', box: { left: '29%', top: '5%', width: '42%', height: '16%' } },
   { spot: 'nose', label: 'Boop his nose', box: { left: '43%', top: '30%', width: '12%', height: '7.5%' } },
   { spot: 'chin', label: 'Tickle his chin', box: { left: '37%', top: '40%', width: '24%', height: '9%' } },
-  { spot: 'belly', label: 'Tickle his belly', box: { left: '30%', top: '60%', width: '40%', height: '22%' } },
+  { spot: 'belly', label: 'Tickle his belly', box: { left: '12%', top: '52%', width: '76%', height: '40%' } },
 ]
 
 const src = (name: string) => `/images/character/${name}.webp`
 
-type Props = { eyes: Eyes; mouth: Mouth }
+type Props = { eyes: Eyes; mouth: Mouth; onGlitch: (strong: boolean) => void }
 
 /** Layered paper-cut bust: blinks, leans toward the pointer, and can be tickled. */
-export default function Character({ eyes, mouth }: Props) {
+export default function Character({ eyes, mouth, onGlitch }: Props) {
   const bustRef = useRef<HTMLDivElement>(null)
   const [blink, setBlink] = useState(false)
-  const { frame, shake, poke, rub } = useReactions()
+  const { frame, shake, poke, rub } = useReactions(onGlitch)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return

@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Link, { useLinkStatus } from 'next/link'
 import GlitchText from '@/components/landing/GlitchText'
-import GlitchAura from '@/components/landing/GlitchAura'
+import GlitchAura, { type Hit } from '@/components/landing/GlitchAura'
 import Character, { type Eyes, type Mouth } from '@/components/landing/Character'
 
 type Face = { eyes: Eyes; mouth: Mouth }
@@ -135,6 +135,12 @@ export default function LandingHome() {
     togglePause,
   } = useConversation()
 
+  const [hit, setHit] = useState<Hit>({ id: 0, strong: false })
+  const onGlitch = useCallback(
+    (strong: boolean) => setHit((h) => ({ id: h.id + 1, strong })),
+    []
+  )
+
   // Lock document scroll — this page is a single fixed viewport composition.
   // Class-based lock is more reliable on mobile than inline overflow alone
   // (Android Chrome still rubber-bands / scrolls with overflow:hidden).
@@ -153,13 +159,12 @@ export default function LandingHome() {
   return (
     <div className="landing-shell fixed select-none">
       <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 py-6">
-        <div className="landing-glow" aria-hidden />
         <h1 className="sr-only">Mahdi Jafari</h1>
 
         <div className="landing-fade landing-fade-1 relative z-10 landing-stage flex w-full max-w-xl flex-col items-center rounded-2xl text-center">
           <div className="character-stage">
-            <GlitchAura pulse={pulse} ambient={playing} />
-            <Character {...face} />
+            <GlitchAura pulse={pulse} ambient={playing} hit={hit} />
+            <Character {...face} onGlitch={onGlitch} />
           </div>
 
           <button
@@ -191,12 +196,12 @@ export default function LandingHome() {
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="h-8 cursor-pointer px-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#5a636c] hover:text-[#1a1d21]"
+                  className="h-8 cursor-pointer px-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5347] hover:text-[#1a1d21]"
                 >
                   {paused ? 'Play' : 'Pause'}
                 </button>
               ) : (
-                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5a636c]">
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5c5347]">
                   Tap to continue
                 </span>
               )}
@@ -207,7 +212,7 @@ export default function LandingHome() {
         <Link
           href="/studio"
           data-landing-safe
-          className="landing-fade landing-fade-4 landing-safe relative z-30 mt-4 inline-flex cursor-pointer items-center gap-2 text-xs text-[#7a838c] transition-colors duration-300 hover:text-[#1a1d21]"
+          className="landing-fade landing-fade-4 landing-safe relative z-30 mt-4 inline-flex cursor-pointer items-center gap-2 text-xs text-[#6f6557] transition-colors duration-300 hover:text-[#1a1d21]"
           onPointerDown={(e) => e.stopPropagation()}
         >
           <StudioLabel />
