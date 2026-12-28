@@ -311,6 +311,37 @@ html.landing-locked body {
   inset: 0;
 }
 
+.character-body {
+  position: relative;
+  z-index: 1;
+}
+
+.character-spot {
+  position: absolute;
+  z-index: 2;
+  border-radius: 40%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.character-spot:focus-visible {
+  outline: 2px solid rgba(26, 29, 33, 0.4);
+}
+
+.is-giggle {
+  animation: character-shake 0.22s ease-in-out 4;
+}
+
+.is-laugh {
+  animation: character-shake 0.18s ease-in-out 8;
+}
+
+@keyframes character-shake {
+  25% { transform: translate(-0.6%, 0.5%) rotate(-0.7deg); }
+  75% { transform: translate(0.6%, -0.3%) rotate(0.7deg); }
+}
+
 .character-line {
   animation: character-line-in 0.45s ease both;
 }
@@ -320,6 +351,8 @@ html.landing-locked body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .is-giggle,
+  .is-laugh,
   .character-line {
     transition: none;
     animation: none;

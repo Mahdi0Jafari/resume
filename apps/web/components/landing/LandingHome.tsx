@@ -156,24 +156,25 @@ export default function LandingHome() {
         <div className="landing-glow" aria-hidden />
         <h1 className="sr-only">Mahdi Jafari</h1>
 
-        <button
-          type="button"
-          onClick={advance}
-          className={`landing-fade landing-fade-1 relative z-10 landing-stage flex w-full max-w-xl ${last ? 'cursor-default' : 'cursor-pointer'} flex-col items-center rounded-2xl text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a1d21]/40`}
-        >
-          <span className="character-stage">
+        <div className="landing-fade landing-fade-1 relative z-10 landing-stage flex w-full max-w-xl flex-col items-center rounded-2xl text-center">
+          <div className="character-stage">
             <GlitchAura pulse={pulse} ambient={playing} />
             <Character {...face} />
-          </span>
+          </div>
 
+          <button
+            type="button"
+            onClick={advance}
+            className={`rounded-2xl px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a1d21]/40 ${last ? 'cursor-default' : 'cursor-pointer'}`}
+          >
           <span
             aria-live="polite"
             className="mt-6 flex min-h-[2.6em] items-start justify-center font-landing-serif text-[clamp(1.35rem,5.5vw,2rem)] italic leading-tight text-[#1a1d21]"
           >
             <GlitchText key={line} text={line} className="character-line" />
           </span>
-
-        </button>
+          </button>
+        </div>
 
         <div className="relative z-10 mt-3 flex h-8 items-center gap-3">
           {!last && (
