@@ -7,7 +7,8 @@ import TerminalTile from '@/components/bento/TerminalTile'
 import FloatingContact from '@/components/FloatingContact'
 import { getGitHubProjects } from '@/lib/api'
 
-export const dynamic = 'force-dynamic'
+// Served prebuilt, then refreshed in the background at most every 5 minutes.
+export const revalidate = 300
 
 export default async function StudioPage() {
   const projects = await getGitHubProjects()

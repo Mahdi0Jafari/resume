@@ -1,11 +1,140 @@
 'use client'
 
-import { useEffect } from 'react'
-import Link from 'next/link'
-import { Glitch } from '@/components/canvasui/Glitch'
+import { useEffect, useState } from 'react'
+import Link, { useLinkStatus } from 'next/link'
 import GlitchText from '@/components/landing/GlitchText'
+import GlitchAura from '@/components/landing/GlitchAura'
+import Character, { type Eyes, type Mouth } from '@/components/landing/Character'
+
+type Face = { eyes: Eyes; mouth: Mouth }
+
+// `enter` is the face while the line is being said, `rest` is where it settles.
+const LINES: { text: string; enter: Face; rest: Face }[] = [
+  {
+    text: 'Hi, I’m Mahdi.',
+    enter: { eyes: 'smile', mouth: 'smile' },
+    rest: { eyes: 'open', mouth: 'rest' },
+  },
+  {
+    text: 'I’m trying something different.',
+    enter: { eyes: 'open', mouth: 'rest' },
+    rest: { eyes: 'open', mouth: 'rest' },
+  },
+  {
+    text: 'Not sure what it is yet.',
+    enter: { eyes: 'think', mouth: 'rest' },
+    rest: { eyes: 'think', mouth: 'rest' },
+  },
+  {
+    text: 'This page will catch up.',
+    enter: { eyes: 'smile', mouth: 'smile' },
+    rest: { eyes: 'open', mouth: 'smile' },
+  },
+]
+
+const THINKING: Face = { eyes: 'think', mouth: 'rest' }
+const LINE_MS = 3800
+const TALK: Mouth[] = ['a', 'e', 'rest', 'o', 'a', 'rest', 'e']
+
+function useConversation() {
+  const [step, setStep] = useState(0)
+  const [face, setFace] = useState<Face>(LINES[0].enter)
+  const last = step === LINES.length - 1
+
+  // Say the current line: move the mouth briefly, then settle.
+  useEffect(() => {
+    const { enter, rest } = LINES[step]
+    setFace(enter)
+    const timers: ReturnType<typeof setTimeout>[] = []
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!still) {
+      TALK.forEach((mouth, i) => {
+        timers.push(setTimeout(() => setFace({ eyes: enter.eyes, mouth }), 350 + i * 110))
+      })
+    }
+    timers.push(setTimeout(() => setFace(rest), still ? 900 : 1300))
+    return () => timers.forEach(clearTimeout)
+  }, [step])
+
+  // Plays by itself, once. Tapping skips ahead; with reduced motion it only
+  // moves when tapped.
+  const [auto, setAuto] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [taps, setTaps] = useState(0)
+  const playing = auto && !paused && !last
+
+  useEffect(() => {
+    setAuto(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }, [])
+
+  useEffect(() => {
+    if (!playing) return
+    let timer: ReturnType<typeof setTimeout>
+    // Don't run the story in a background tab.
+    const arm = () => {
+      clearTimeout(timer)
+      if (!document.hidden) {
+        timer = setTimeout(() => setStep((n) => n + 1), LINE_MS)
+      }
+    }
+    arm()
+    document.addEventListener('visibilitychange', arm)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', arm)
+    }
+  }, [playing, step])
+
+  const advance = () => {
+    setTaps((n) => n + 1)
+    setPaused(false)
+    setStep((n) => Math.min(n + 1, LINES.length - 1))
+  }
+
+  return {
+    step,
+    line: LINES[step].text,
+    // While paused mid-story he waits, lost in thought.
+    face: paused && !last ? THINKING : face,
+    last,
+    auto,
+    paused,
+    playing,
+    pulse: `${step}:${taps}`,
+    advance,
+    togglePause: () => setPaused((v) => !v),
+  }
+}
+
+// Acknowledges the click while the next page is still on its way.
+function StudioLabel() {
+  const { pending } = useLinkStatus()
+
+  return (
+    <>
+      {pending ? 'Opening…' : 'Previous version'}
+      <span aria-hidden className={pending ? 'animate-pulse' : ''}>
+        →
+      </span>
+    </>
+  )
+}
 
 export default function LandingHome() {
+  const {
+    step,
+    line,
+    face,
+    last,
+    auto,
+    paused,
+    playing,
+    pulse,
+    advance,
+    togglePause,
+  } = useConversation()
+
   // Lock document scroll — this page is a single fixed viewport composition.
   // Class-based lock is more reliable on mobile than inline overflow alone
   // (Android Chrome still rubber-bands / scrolls with overflow:hidden).
@@ -22,72 +151,67 @@ export default function LandingHome() {
   }, [])
 
   return (
-    <Glitch
-      fixed
-      className="landing-shell select-none"
-      trigger={['click', 'hover']}
-      radius={190}
-      preset="datamosh"
-      intensity={1}
-      duration={0.55}
-      rate={14}
-      legibility={0.72}
-      slices={28}
-      shift={28}
-      rgbShift={4}
-      noise={0.22}
-      scanlines={0.18}
-      bars={0.12}
-      corrupt={0.2}
-      smear={0.18}
-      mosh={0.28}
-      blocks={0.16}
-      blockSize={10}
-    >
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 py-10 sm:px-10 sm:py-16">
+    <div className="landing-shell fixed select-none">
+      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden px-6 py-6">
         <div className="landing-glow" aria-hidden />
+        <h1 className="sr-only">Mahdi Jafari</h1>
 
-        <div className="relative z-10 flex w-full max-w-xl flex-col items-center px-1 text-center">
-          <GlitchText
-            as="p"
-            text="Personal site"
-            className="landing-fade landing-fade-1 cursor-crosshair text-[11px] font-medium uppercase tracking-[0.18em] text-[#7a838c] sm:tracking-[0.28em]"
-          />
+        <button
+          type="button"
+          onClick={advance}
+          className={`landing-fade landing-fade-1 relative z-10 landing-stage flex w-full max-w-xl ${last ? 'cursor-default' : 'cursor-pointer'} flex-col items-center rounded-2xl text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1a1d21]/40`}
+        >
+          <span className="character-stage">
+            <GlitchAura pulse={pulse} ambient={playing} />
+            <Character {...face} />
+          </span>
 
-          <GlitchText
-            as="h1"
-            text="Mahdi Jafari"
-            className="landing-fade landing-fade-2 mt-7 max-w-full cursor-crosshair font-landing-serif text-[clamp(2rem,9vw,4.25rem)] font-normal italic leading-[1.05] tracking-[-0.02em] text-[#1a1d21]"
-          />
+          <span
+            aria-live="polite"
+            className="mt-6 flex min-h-[2.6em] items-start justify-center font-landing-serif text-[clamp(1.35rem,5.5vw,2rem)] italic leading-tight text-[#1a1d21]"
+          >
+            <GlitchText key={line} text={line} className="character-line" />
+          </span>
 
-          <div className="landing-fade landing-fade-3 mt-8 flex max-w-sm flex-col items-center gap-1 text-[15px] leading-relaxed text-[#5a636c] sm:text-base">
-            <GlitchText
-              as="p"
-              text="This page is being completed."
-              className="cursor-crosshair"
-            />
-            <GlitchText
-              as="p"
-              text="A quieter home is on the way."
-              className="cursor-crosshair"
-            />
-          </div>
+        </button>
 
-          <div className="landing-fade landing-fade-4 mt-14">
-            <Link
-              href="/studio"
-              data-landing-safe
-              className="landing-safe relative z-30 inline-flex cursor-pointer items-center gap-2 border-b border-[#1c1b19]/25 pb-0.5 text-sm text-[#1a1d21] transition-colors duration-300 hover:border-[#1a1d21] hover:text-[#000]"
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              Previous version
-              <span aria-hidden className="translate-y-px">
-                →
+        <div className="relative z-10 mt-3 flex h-8 items-center gap-3">
+          {!last && (
+            <>
+              <span className="flex gap-1.5" aria-hidden>
+                {LINES.map((item, i) => (
+                  <span
+                    key={item.text}
+                    className={`h-1.5 w-1.5 rounded-full transition-colors ${i <= step ? 'bg-[#1a1d21]/60' : 'bg-[#1a1d21]/15'}`}
+                  />
+                ))}
               </span>
-            </Link>
-          </div>
+              {auto ? (
+                <button
+                  type="button"
+                  onClick={togglePause}
+                  className="h-8 cursor-pointer px-2 text-[11px] font-medium uppercase tracking-[0.18em] text-[#5a636c] hover:text-[#1a1d21]"
+                >
+                  {paused ? 'Play' : 'Pause'}
+                </button>
+              ) : (
+                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#5a636c]">
+                  Tap to continue
+                </span>
+              )}
+            </>
+          )}
         </div>
+
+        <Link
+          href="/studio"
+          data-landing-safe
+          className="landing-fade landing-fade-4 landing-safe relative z-30 mt-4 inline-flex cursor-pointer items-center gap-2 text-xs text-[#7a838c] transition-colors duration-300 hover:text-[#1a1d21]"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <StudioLabel />
+        </Link>
       </div>
-    </Glitch>
+    </div>
   )
 }

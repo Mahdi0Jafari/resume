@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   title: {
     absolute: 'Mahdi Jafari',
   },
-  description: 'Personal site — currently being completed.',
+  description: 'Hi, I’m Mahdi. I’m trying something different.',
   alternates: {
     canonical: 'https://mahdijafari.ir',
   },
   openGraph: {
     title: 'Mahdi Jafari',
-    description: 'Personal site — currently being completed.',
+    description: 'Hi, I’m Mahdi. I’m trying something different.',
     url: 'https://mahdijafari.ir',
     siteName: 'Mahdi Jafari',
     locale: 'en_US',
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary',
     title: 'Mahdi Jafari',
-    description: 'Personal site — currently being completed.',
+    description: 'Hi, I’m Mahdi. I’m trying something different.',
     creator: '@mahdi0jafari',
   },
 }
