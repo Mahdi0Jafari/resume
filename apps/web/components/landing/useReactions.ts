@@ -5,7 +5,7 @@ import type { Eyes, Mouth } from '@/components/landing/Character'
 
 export type Spot = 'hair' | 'nose' | 'chin' | 'belly'
 
-type Shake = '' | 'giggle' | 'chuckle' | 'laugh'
+type Shake = '' | 'giggle' | 'chuckle' | 'laugh' | 'dizzy'
 type Frame = { eyes: Eyes; mouth: Mouth; ms: number }
 
 const GIGGLE: Frame[] = [{ eyes: 'smile', mouth: 'smile', ms: 1100 }]
@@ -30,8 +30,14 @@ const BLINK_MS = 110
 const DOZE_AFTER_MS = 20000
 
 // Buzz in time with the hops. Android only; iOS has no vibration on the web.
-const CHUCKLE_BUZZ = [18, 90, 18]
-const LAUGH_BUZZ = [35, 120, 35, 140, 30, 160, 25, 190, 20]
+// Pulses much under 50ms are barely felt on many phones.
+const CHUCKLE_BUZZ = [70, 80, 70]
+const LAUGH_BUZZ = [110, 60, 110, 70, 100, 80, 90, 110, 70, 140, 60]
+const DIZZY_BUZZ = [180, 90, 120]
+
+// Two decent jolts are enough; no need to wave the phone around.
+const JOLT = 11 // m/s², gravity excluded
+const JOLT_WINDOW_MS = 900
 
 function buzz(pattern: number[]) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -42,6 +48,12 @@ function buzz(pattern: number[]) {
 const BOOP: Frame[] = [
   { eyes: 'wide', mouth: 'o', ms: 500 },
   { eyes: 'smile', mouth: 'smile', ms: 900 },
+]
+const DIZZY: Frame[] = [
+  { eyes: 'wide', mouth: 'o', ms: 600 },
+  { eyes: 'think', mouth: 'o', ms: 500 },
+  { eyes: 'closed', mouth: 'rest', ms: 400 },
+  { eyes: 'smile', mouth: 'smile', ms: 700 },
 ]
 const HAIR: Frame[] = [{ eyes: 'think', mouth: 'rest', ms: 1300 }]
 
@@ -97,7 +109,8 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     // full thing for a real laugh.
     if (frames === CHUCKLE) buzz(CHUCKLE_BUZZ)
     if (frames === LAUGH) buzz(LAUGH_BUZZ)
-    if (frames === LAUGH) onGlitch(true)
+    if (frames === DIZZY) buzz(DIZZY_BUZZ)
+    if (frames === LAUGH || frames === DIZZY) onGlitch(true)
     if (frames === CHUCKLE || frames === BOOP) onGlitch(false)
     let at = 0
     timers.current = frames.map((next) => {
@@ -154,15 +167,15 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     (x: number) => {
       const s = stroke.current
       const now = Date.now()
-      if (now - s.at > 350) Object.assign(s, { x, dir: 0, turns: 0 })
+      if (now - s.at > 500) Object.assign(s, { x, dir: 0, turns: 0 })
       s.at = now
       const dx = x - s.x
-      if (Math.abs(dx) < 6) return
+      if (Math.abs(dx) < 4) return
       const dir = Math.sign(dx)
       if (s.dir && dir !== s.dir) s.turns += 1
       s.dir = dir
       s.x = x
-      if (s.turns >= 3 && now > busyUntil.current - 300) {
+      if (s.turns >= 2 && now > busyUntil.current - 300) {
         s.turns = 0
         if (asleepRef.current) {
           setSleeping(false)
@@ -172,6 +185,30 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     },
     [tickle, play, setSleeping]
   )
+
+  // Shaking the phone makes him dizzy. iOS only reports motion after a
+  // permission prompt, which we deliberately don't show.
+  useEffect(() => {
+    let jolts = 0
+    let last = 0
+    const onMotion = (e: DeviceMotionEvent) => {
+      const a = e.acceleration
+      if (!a) return
+      if (Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0) < JOLT) return
+      const now = Date.now()
+      // One swing fires many samples; count it once.
+      if (now - last < 150) return
+      jolts = now - last < JOLT_WINDOW_MS ? jolts + 1 : 1
+      last = now
+      if (jolts >= 2 && now > busyUntil.current) {
+        jolts = 0
+        setSleeping(false)
+        play(DIZZY, 'dizzy')
+      }
+    }
+    window.addEventListener('devicemotion', onMotion)
+    return () => window.removeEventListener('devicemotion', onMotion)
+  }, [play, setSleeping])
 
   return { frame, shake, asleep, poke, rub }
 }
