@@ -27,6 +27,18 @@ const CHUCKLE_AT = 3
 const LAUGH_AT = 6
 const CALM_MS = 1500
 const BLINK_MS = 110
+const DOZE_AFTER_MS = 20000
+
+// Buzz in time with the hops. Android only; iOS has no vibration on the web.
+const CHUCKLE_BUZZ = [18, 90, 18]
+const LAUGH_BUZZ = [35, 120, 35, 140, 30, 160, 25, 190, 20]
+
+function buzz(pattern: number[]) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  // Chrome refuses (and logs) before the visitor has tapped the page.
+  if (navigator.userActivation?.hasBeenActive === false) return
+  navigator.vibrate?.(pattern)
+}
 const BOOP: Frame[] = [
   { eyes: 'wide', mouth: 'o', ms: 500 },
   { eyes: 'smile', mouth: 'smile', ms: 900 },
@@ -43,14 +55,48 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
   const laughingUntil = useRef(0)
   const stroke = useRef({ x: 0, dir: 0, turns: 0, at: 0 })
 
+  const [asleep, setAsleep] = useState(false)
+  const asleepRef = useRef(false)
+
   const clear = () => timers.current.forEach(clearTimeout)
   useEffect(() => clear, [])
+
+  const setSleeping = useCallback((value: boolean) => {
+    asleepRef.current = value
+    setAsleep(value)
+  }, [])
+
+  // Left alone for a while, he dozes off.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    const arm = () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => setSleeping(true), DOZE_AFTER_MS)
+    }
+    const onUse = (e: Event) => {
+      // Touching him is handled by the spot itself, which startles him.
+      const onHim = (e.target as Element | null)?.closest?.('.character-spot')
+      if (e.type !== 'pointermove' && !onHim) setSleeping(false)
+      arm()
+    }
+    const events = ['pointermove', 'pointerdown', 'keydown']
+    events.forEach((name) => window.addEventListener(name, onUse))
+    document.addEventListener('visibilitychange', arm)
+    arm()
+    return () => {
+      clearTimeout(timer)
+      events.forEach((name) => window.removeEventListener(name, onUse))
+      document.removeEventListener('visibilitychange', arm)
+    }
+  }, [setSleeping])
 
   const play = useCallback((frames: Frame[], shaking: Shake = '') => {
     clear()
     setShake(shaking)
     // The glitch grows with the fun: a flicker for a chuckle or a boop, the
     // full thing for a real laugh.
+    if (frames === CHUCKLE) buzz(CHUCKLE_BUZZ)
+    if (frames === LAUGH) buzz(LAUGH_BUZZ)
     if (frames === LAUGH) onGlitch(true)
     if (frames === CHUCKLE || frames === BOOP) onGlitch(false)
     let at = 0
@@ -91,11 +137,16 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
 
   const poke = useCallback(
     (spot: Spot) => {
+      if (asleepRef.current) {
+        setSleeping(false)
+        play(BOOP)
+        return
+      }
       if (spot === 'nose') play(BOOP)
       else if (spot === 'hair') play(HAIR)
       else tickle()
     },
-    [play, tickle]
+    [play, tickle, setSleeping]
   )
 
   // A tickle is a quick back-and-forth, not a pointer passing through.
@@ -113,11 +164,14 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
       s.x = x
       if (s.turns >= 3 && now > busyUntil.current - 300) {
         s.turns = 0
-        tickle()
+        if (asleepRef.current) {
+          setSleeping(false)
+          play(BOOP)
+        } else tickle()
       }
     },
-    [tickle]
+    [tickle, play, setSleeping]
   )
 
-  return { frame, shake, poke, rub }
+  return { frame, shake, asleep, poke, rub }
 }

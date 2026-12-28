@@ -29,7 +29,7 @@ type Props = { eyes: Eyes; mouth: Mouth; onGlitch: (strong: boolean) => void }
 export default function Character({ eyes, mouth, onGlitch }: Props) {
   const bustRef = useRef<HTMLDivElement>(null)
   const [blink, setBlink] = useState(false)
-  const { frame, shake, poke, rub } = useReactions(onGlitch)
+  const { frame, shake, asleep, poke, rub } = useReactions(onGlitch)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -61,12 +61,17 @@ export default function Character({ eyes, mouth, onGlitch }: Props) {
     }
   }, [])
 
-  const face = frame ?? { eyes, mouth }
+  const dozing = asleep && !frame
+  const face =
+    frame ??
+    (dozing ? { eyes: 'closed' as const, mouth: 'rest' as const } : { eyes, mouth })
   const shownEyes =
     blink && (face.eyes === 'open' || face.eyes === 'think') ? 'closed' : face.eyes
 
   return (
-    <div className={`character-body${shake ? ` is-${shake}` : ''}`}>
+    <div
+      className={`character-body${shake ? ` is-${shake}` : ''}${dozing ? ' is-asleep' : ''}`}
+    >
     <div ref={bustRef} className="character" aria-hidden>
       {/* eslint-disable @next/next/no-img-element -- stacked sprite layers, already sized WebP */}
       <img className="character-full" src={src('body')} alt="" draggable={false} />

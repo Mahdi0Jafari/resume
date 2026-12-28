@@ -316,6 +316,21 @@ html.landing-locked body {
   outline: 2px solid rgba(26, 29, 33, 0.4);
 }
 
+.character-body {
+  transition: transform 1.2s ease;
+}
+
+/* Dozing: he sags a little and breathes slowly. */
+.is-asleep {
+  transform-origin: 50% 90%;
+  animation: character-doze 4.5s ease-in-out infinite;
+}
+
+@keyframes character-doze {
+  0%, 100% { transform: translateY(1.2%) rotate(1.8deg); }
+  50% { transform: translateY(0.5%) rotate(1.8deg) scale(1.008); }
+}
+
 .is-giggle,
 .is-chuckle,
 .is-laugh {
@@ -372,6 +387,7 @@ html.landing-locked body {
   .is-giggle,
   .is-chuckle,
   .is-laugh,
+  .is-asleep,
   .character-line {
     transition: none;
     animation: none;
