@@ -316,22 +316,48 @@ html.landing-locked body {
   outline: 2px solid rgba(26, 29, 33, 0.4);
 }
 
+.is-giggle,
+.is-chuckle,
+.is-laugh {
+  transform-origin: 50% 90%;
+}
+
 .is-giggle {
-  animation: character-giggle 0.28s ease-in-out 2;
+  animation: character-giggle 0.55s ease-out;
+}
+
+.is-chuckle {
+  animation: character-chuckle 0.9s ease-out;
 }
 
 .is-laugh {
-  animation: character-shake 0.18s ease-in-out 8;
+  animation: character-laugh 1.8s ease-out;
 }
 
+/* Squash, hop, settle; each one dies down the way a real laugh does. */
 @keyframes character-giggle {
-  25% { transform: translate(-0.35%, -0.4%) rotate(-0.45deg); }
-  75% { transform: translate(0.35%, 0) rotate(0.45deg); }
+  22% { transform: scale(1.012, 0.988) rotate(-0.4deg); }
+  50% { transform: translateY(-0.6%) scale(0.995, 1.006) rotate(0.3deg); }
+  78% { transform: scale(1.004, 0.997) rotate(-0.1deg); }
 }
 
-@keyframes character-shake {
-  25% { transform: translate(-0.6%, 0.5%) rotate(-0.7deg); }
-  75% { transform: translate(0.6%, -0.3%) rotate(0.7deg); }
+@keyframes character-chuckle {
+  12% { transform: scale(1.025, 0.975); }
+  28% { transform: translateY(-1.8%) scale(0.985, 1.02) rotate(-0.8deg); }
+  44% { transform: scale(1.018, 0.982) rotate(0.5deg); }
+  62% { transform: translateY(-0.9%) scale(0.992, 1.01) rotate(-0.4deg); }
+  80% { transform: scale(1.006, 0.995) rotate(0.2deg); }
+}
+
+@keyframes character-laugh {
+  6% { transform: scale(1.04, 0.955); }
+  15% { transform: translateY(-3.6%) scale(0.975, 1.035) rotate(-1.4deg); }
+  24% { transform: scale(1.035, 0.965) rotate(0.6deg); }
+  34% { transform: translateY(-2.6%) scale(0.98, 1.028) rotate(1.3deg); }
+  44% { transform: scale(1.025, 0.975) rotate(-0.5deg); }
+  55% { transform: translateY(-1.6%) scale(0.988, 1.017) rotate(-0.9deg); }
+  68% { transform: scale(1.012, 0.988) rotate(0.5deg); }
+  82% { transform: translateY(-0.6%) rotate(-0.2deg); }
 }
 
 .character-line {
@@ -344,6 +370,7 @@ html.landing-locked body {
 
 @media (prefers-reduced-motion: reduce) {
   .is-giggle,
+  .is-chuckle,
   .is-laugh,
   .character-line {
     transition: none;
