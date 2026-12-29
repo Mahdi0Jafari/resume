@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import LandingHome from '@/components/landing/LandingHome'
 
 export const metadata: Metadata = {
@@ -23,6 +23,11 @@ export const metadata: Metadata = {
     description: 'Hi, I’m Mahdi. I’m trying something different.',
     creator: '@mahdi0jafari',
   },
+}
+
+// Mobile browser bar matches the paper background.
+export const viewport: Viewport = {
+  themeColor: '#f9efe0',
 }
 
 export default function Home() {

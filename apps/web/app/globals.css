@@ -45,6 +45,15 @@ html.landing-locked body {
   overscroll-behavior: none;
 }
 
+/* Browsers also tint their bars and overscroll area from the body colour. */
+html.landing-locked body {
+  background-color: #f9efe0;
+}
+
+body:has(.studio-shell) {
+  background-color: #050505;
+}
+
 html.landing-locked body {
   position: fixed;
   inset: 0;
