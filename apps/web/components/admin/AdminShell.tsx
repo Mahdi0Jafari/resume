@@ -9,7 +9,8 @@ import Icon from '@/components/admin/Icon'
 import Portrait from '@/components/admin/Portrait'
 import SignIn from '@/components/admin/SignIn'
 import { SECTIONS } from '@/components/admin/sections'
-import { AdminContext, useEvery } from '@/components/admin/useAdmin'
+import { AdminContext, CHANGED, useEvery } from '@/components/admin/useAdmin'
+import { listen } from '@/lib/live'
 import { explain } from '@/components/admin/errors'
 import { Waiting } from '@/components/admin/ui'
 import type { Overview } from '@/components/admin/types'
@@ -41,6 +42,10 @@ export default function AdminShell({ children }: { children: ReactNode }) {
     refresh()
   }, [refresh])
   useEvery(signedIn ? CHECK_MS : 0, refresh)
+  useEffect(() => {
+    if (!signedIn) return
+    return listen('/admin/live', {}, () => window.dispatchEvent(new Event(CHANGED)))
+  }, [signedIn])
 
   useEffect(() => {
     if (!message) return

@@ -22,7 +22,8 @@ const SPOTS: { spot: Spot; label: string; box: Record<string, string> }[] = [
   { spot: 'belly', label: 'Tickle his belly', box: { left: '12%', top: '52%', width: '76%', height: '40%' } },
 ]
 
-const src = (name: string) => `/images/character/${name}.webp`
+// Cached for a year: raise the number when the art changes.
+const src = (name: string) => `/images/character/${name}.webp?v=1`
 
 type Props = {
   eyes: Eyes

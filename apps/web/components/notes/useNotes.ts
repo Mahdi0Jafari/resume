@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, type Message } from '@/lib/api-client'
+import { listen } from '@/lib/live'
 
 type Thread = { messages: Message[]; unread: boolean; closed: boolean }
 
@@ -75,7 +76,13 @@ export function useNotes(onLinkOpened: () => void) {
     })
   }, [refresh])
 
-  // Look for an answer now and then, and whenever they come back to the tab.
+  // Their answer shows up the moment it's sent.
+  useEffect(() => {
+    if (!key) return
+    return listen('/notes/live', auth(key), () => refresh(key))
+  }, [key, refresh])
+
+  // In case that line is blocked, also look now and then, and on return to the tab.
   useEffect(() => {
     if (!key) return
     let ticks = 0

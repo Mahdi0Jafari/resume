@@ -1,7 +1,7 @@
 """Visitor side: leave a note, come back for the answer. No account needed."""
 import secrets
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.core.security import RateLimit, sha256
 from app.models.notes import NoteMessage, NoteThread
 from app.schemas.notes import MessageOut, NoteCreated, NoteIn, VisitorThread
+from app.services import live
 from app.services.telegram import notify_new_note
 
 router = APIRouter()
@@ -17,6 +18,7 @@ write_limit = RateLimit(per_client=6, overall=120, seconds=600)
 read_limit = RateLimit(per_client=60, overall=3000, seconds=60)
 # Notes in a row without an answer, per thread.
 MAX_WAITING = 10
+live_limit = RateLimit(per_client=30, overall=1200, seconds=60)
 KEY_COOKIE = "note_key"
 
 
@@ -97,6 +99,7 @@ async def leave_note(
 
     db.add(NoteMessage(thread_id=thread.id, sender="visitor", body=note.body))
     await db.commit()
+    live.publish(live.OWNER, live.thread_topic(thread.id))
     _keep_key(response, key or x_note_key)
     background.add_task(notify_new_note, thread.id, note.body)
     return {**_view(thread, await load_messages(db, thread.id)), "key": key}
@@ -114,6 +117,17 @@ async def read_notes(
     return _view(thread, await load_messages(db, thread.id))
 
 
+@router.get("/live", dependencies=[Depends(live_limit)])
+async def listen(
+    request: Request,
+    x_note_key: str | None = Header(None),
+    # Given back before the stream starts, not when it ends.
+    db: AsyncSession = Depends(get_db, scope="function"),
+):
+    thread = await _find(db, x_note_key)
+    return live.stream(request, live.thread_topic(thread.id))
+
+
 @router.post("/seen", status_code=204, dependencies=[Depends(read_limit)])
 async def mark_seen(
     x_note_key: str | None = Header(None), db: AsyncSession = Depends(get_db)
@@ -122,3 +136,4 @@ async def mark_seen(
     messages = await load_messages(db, thread.id)
     thread.seen_message_id = last_owner_id(messages)
     await db.commit()
+    live.publish(live.OWNER)

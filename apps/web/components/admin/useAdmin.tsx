@@ -21,7 +21,10 @@ export function useAdmin() {
   return admin
 }
 
-/** Calls `check` every `ms` and on return to the tab, but not in the background. */
+/** Fired when the server says a note arrived or moved. */
+export const CHANGED = 'admin:changed'
+
+/** Calls `check` every `ms`, on return to the tab and on news, but not in the background. */
 export function useEvery(ms: number, check: () => void) {
   const latest = useRef(check)
   useEffect(() => {
@@ -34,9 +37,11 @@ export function useEvery(ms: number, check: () => void) {
     }
     const timer = setInterval(run, ms)
     document.addEventListener('visibilitychange', run)
+    window.addEventListener(CHANGED, run)
     return () => {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', run)
+      window.removeEventListener(CHANGED, run)
     }
   }, [ms])
 }

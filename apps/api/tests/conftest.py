@@ -43,7 +43,7 @@ def clean():
         "TRUNCATE note_threads, note_messages, admin_sessions, admin_password, telegram_settings,"
         " site_settings, github_stats RESTART IDENTITY"
     )
-    for limit in (notes.write_limit, notes.read_limit, auth.login_limit, endpoints.chat_limit, endpoints.public_limit):
+    for limit in (notes.write_limit, notes.read_limit, notes.live_limit, auth.login_limit, endpoints.chat_limit, endpoints.public_limit):
         limit.reset()
 
 

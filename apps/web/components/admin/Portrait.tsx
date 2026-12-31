@@ -3,7 +3,7 @@ import styles from './admin.module.css'
 
 /** The landing page's character, standing still. */
 export default function Portrait({ eyes, mouth, round }: { eyes: Eyes; mouth: Mouth; round?: boolean }) {
-  const src = (name: string) => `/images/character/${name}.webp`
+  const src = (name: string) => `/images/character/${name}.webp?v=1`
   return (
     <span className={`${styles.portrait} ${round ? styles.round : ''}`} aria-hidden>
       <span>

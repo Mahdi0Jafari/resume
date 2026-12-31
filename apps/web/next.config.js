@@ -13,6 +13,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // The character's layers. Raise the ?v= in Character.tsx when the art changes.
+        source: '/images/character/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         // The owner's panel: never framed, never leaks its address.
         source: '/admin/:path*',
         headers: [

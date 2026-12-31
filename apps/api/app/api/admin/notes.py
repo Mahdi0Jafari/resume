@@ -9,6 +9,7 @@ from app.api.notes import last_owner_id, load_messages, to_out
 from app.core.database import get_db
 from app.models.notes import NoteMessage, NoteThread
 from app.schemas.admin import OwnerThread, ReplyIn, ThreadPage, ThreadPatch, ThreadSummary
+from app.services import live
 
 PAGE = 50
 
@@ -103,6 +104,7 @@ async def reply(thread_id: int, data: ReplyIn, db: AsyncSession = Depends(get_db
     thread = await _thread(db, thread_id)
     db.add(NoteMessage(thread_id=thread.id, sender="owner", body=data.body))
     await db.commit()
+    live.publish(live.thread_topic(thread.id), live.OWNER)
     return await _view(db, thread)
 
 
@@ -112,6 +114,7 @@ async def update_thread(thread_id: int, data: ThreadPatch, db: AsyncSession = De
     for name, value in data.model_dump(exclude_none=True).items():
         setattr(thread, name, value)
     await db.commit()
+    live.publish(live.thread_topic(thread.id), live.OWNER)
     return await _view(db, thread)
 
 
@@ -119,3 +122,4 @@ async def update_thread(thread_id: int, data: ThreadPatch, db: AsyncSession = De
 async def delete_thread(thread_id: int, db: AsyncSession = Depends(get_db)):
     await db.execute(delete(NoteThread).where(NoteThread.id == thread_id))
     await db.commit()
+    live.publish(live.thread_topic(thread_id), live.OWNER)
