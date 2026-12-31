@@ -50,6 +50,11 @@ html.landing-locked body {
   background-color: #f9efe0;
 }
 
+body:has(.admin-shell) {
+  padding: 0;
+  background-color: #f8f3ea;
+}
+
 body:has(.studio-shell) {
   background-color: #050505;
 }
@@ -282,7 +287,7 @@ html.landing-locked body {
 .character {
   position: relative;
   z-index: 1;
-  width: min(82vw, 30rem, calc((100dvh - 15rem) * 550 / 700));
+  width: min(82vw, 30rem, calc((100dvh - 15.75rem) * 550 / 700));
   aspect-ratio: 550 / 700;
   transform-origin: 50% 100%;
   transition: transform 0.35s ease-out;
@@ -312,6 +317,10 @@ html.landing-locked body {
   z-index: 1;
 }
 
+.character-pull {
+  transform-origin: 50% 100%;
+}
+
 .character-spot {
   position: absolute;
   z-index: 2;
@@ -327,6 +336,120 @@ html.landing-locked body {
 
 .character-body {
   transition: transform 1.2s ease;
+}
+
+/* A visitor's folded note in his breast pocket. The box ends at the pocket's
+   opening, and its outline follows the lapel, so the paper goes behind both.
+   Positions are measured on body.webp. */
+.pocket-note {
+  position: absolute;
+  top: 56%;
+  left: 60%;
+  width: 24%;
+  height: 18.4%;
+  clip-path: polygon(50% 0, 100% 0, 100% 93.1%, 22.1% 98.9%, 50% 50%);
+  transition: clip-path 0.3s ease-out 0.1s;
+}
+
+.pocket-note.is-none {
+  clip-path: polygon(0 0, 100% 0, 100% 93.1%, 0 100%, 0 50%);
+}
+
+/* How much of the paper is inside the pocket. */
+@property --in {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+.pocket-paper {
+  position: absolute;
+  bottom: 3%;
+  left: 29%;
+  width: 35%;
+  height: 46%;
+  transform: translateY(var(--in)) rotate(5deg);
+  transform-origin: 50% 100%;
+  transition: --in 0.55s cubic-bezier(0.3, 1.25, 0.5, 1);
+  filter: drop-shadow(0 1px 1.5px rgba(40, 28, 14, 0.45));
+}
+
+/* Out of the pocket: held just above it, unseen. */
+.is-none > .pocket-paper {
+  --in: 0%;
+  opacity: 0;
+  transition: --in 0.28s ease-in, opacity 0s 0.31s;
+}
+
+.is-kept > .pocket-paper {
+  --in: 50%;
+}
+
+.is-answered > .pocket-paper {
+  --in: 20%;
+}
+
+/* The folded layers: one peeks out behind the other. */
+.pocket-paper::before,
+.pocket-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #e6d8bf;
+  transform: translate(-3.5%, -3.5%) rotate(-1.5deg);
+}
+
+.pocket-paper::after {
+  /* Loose edges at the top left catch the light; the crease on the right turns away. */
+  background: linear-gradient(to left, #e3d5bb, #fbf5e8 7%, #fffcf4 30%);
+  box-shadow: inset 1px 1px 0 #fff;
+  transform: none;
+}
+
+/* His handwriting, once he has answered. */
+.is-answered > .pocket-paper::after {
+  background:
+    linear-gradient(#1e2440, #1e2440) 62% 24% / 52% 1.5px no-repeat,
+    linear-gradient(#1e2440, #1e2440) 70% 38% / 42% 1.5px no-repeat,
+    linear-gradient(to left, #e3d5bb, #fbf5e8 7%, #fffcf4 30%);
+}
+
+/* Darker where the paper disappears into the pocket. Tilted back so that it
+   follows the pocket's edge, not the paper's. */
+.pocket-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    -8deg,
+    rgba(50, 36, 20, 0.5) calc(var(--in) + 2%),
+    rgba(50, 36, 20, 0.16) calc(var(--in) + 10%),
+    rgba(50, 36, 20, 0) calc(var(--in) + 24%)
+  );
+}
+
+.character-spot.pocket-spot {
+  z-index: 3;
+  top: 63%;
+  left: 63%;
+  width: 17%;
+  height: 14%;
+}
+
+/* While writing, he makes room for the sheet of paper. */
+.character-stage {
+  transition: transform 0.5s cubic-bezier(0.25, 1, 0.35, 1);
+  transform-origin: 50% 0;
+}
+
+.is-writing .character-stage ~ *,
+.is-writing .landing-stage ~ * {
+  /* Not visibility: focus has to be able to return here. */
+  opacity: 0 !important;
+}
+
+.note-typing .is-writing .character-stage {
+  transform: translateY(var(--stage-lift, 0)) scale(0.8);
 }
 
 /* Dozing: he sags a little and breathes slowly. */
@@ -411,6 +534,10 @@ html.landing-locked body {
   .is-laugh,
   .is-dizzy,
   .is-asleep,
+  .character-stage,
+  .pocket-note,
+  .pocket-paper,
+  .pocket-shade,
   .character-line {
     transition: none;
     animation: none;

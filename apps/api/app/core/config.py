@@ -60,7 +60,12 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-3.1-flash-lite"
     GEMINI_EMBEDDING_MODEL: str = "text-embedding-004"
-    ADMIN_TOKEN: str = "change_me_in_production" # Security token for /admin endpoints
+    ADMIN_TOKEN: str = "change_me_in_production" # Server key: encrypts the Telegram bot token in the database
+
+    # Panel and notes
+    SITE_URL: str = "https://mahdijafari.ir"
+    # Point at a self-hosted Bot API or proxy where api.telegram.org is blocked.
+    TELEGRAM_API_BASE: str = "https://api.telegram.org"
 
 
 

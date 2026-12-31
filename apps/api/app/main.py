@@ -4,12 +4,15 @@ from contextlib import asynccontextmanager
 import logging
 
 
+from app.core.body_limit import BodyLimit
 from app.core.config import settings
 from app.core.database import init_db
 from app.api.routes import router as api_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
+# httpx logs full URLs at INFO, and Telegram URLs contain the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager
@@ -58,6 +61,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_middleware(BodyLimit)
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 

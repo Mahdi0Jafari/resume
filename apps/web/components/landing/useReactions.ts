@@ -34,6 +34,7 @@ const DOZE_AFTER_MS = 20000
 const CHUCKLE_BUZZ = [70, 80, 70]
 const LAUGH_BUZZ = [110, 60, 110, 70, 100, 80, 90, 110, 70, 140, 60]
 const DIZZY_BUZZ = [180, 90, 120]
+const TWANG_BUZZ = [60, 70, 50]
 
 // Two decent jolts are enough; no need to wave the phone around.
 const JOLT = 11 // m/s², gravity excluded
@@ -55,6 +56,14 @@ const DIZZY: Frame[] = [
   { eyes: 'closed', mouth: 'rest', ms: 400 },
   { eyes: 'smile', mouth: 'smile', ms: 700 },
 ]
+// Let go after a gentle pull, or after a hard one.
+const SWAY: Frame[] = [{ eyes: 'smile', mouth: 'smile', ms: 1000 }]
+const TWANG: Frame[] = [
+  { eyes: 'wide', mouth: 'o', ms: 350 },
+  { eyes: 'closed', mouth: 'e', ms: 250 },
+  { eyes: 'laugh', mouth: 'smile', ms: 900 },
+]
+const HARD_PULL = 0.75
 const HAIR: Frame[] = [{ eyes: 'think', mouth: 'rest', ms: 1300 }]
 
 /** How he answers being poked and tickled. */
@@ -111,7 +120,8 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     if (frames === LAUGH) buzz(LAUGH_BUZZ)
     if (frames === DIZZY) buzz(DIZZY_BUZZ)
     if (frames === LAUGH || frames === DIZZY) onGlitch(true)
-    if (frames === CHUCKLE || frames === BOOP) onGlitch(false)
+    if (frames === TWANG) buzz(TWANG_BUZZ)
+    if (frames === CHUCKLE || frames === BOOP || frames === TWANG) onGlitch(false)
     let at = 0
     timers.current = frames.map((next) => {
       const timer = setTimeout(() => setFrame(next), at)
@@ -186,6 +196,38 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     [tickle, play, setSleeping]
   )
 
+  // Held by a finger: the further he's pulled, the less sure he is about it.
+  const pulled = useRef('')
+  const pull = useCallback(
+    (amount: number) => {
+      setSleeping(false)
+      if (Date.now() < busyUntil.current) return
+      const next = Math.abs(amount) > HARD_PULL ? 'far' : 'near'
+      if (pulled.current === next) return
+      pulled.current = next
+      clear()
+      setShake('')
+      setFrame({ eyes: 'wide', mouth: next === 'far' ? 'o' : 'rest', ms: 0 })
+    },
+    [setSleeping]
+  )
+
+  const release = useCallback(
+    (strength: number) => {
+      pulled.current = ''
+      if (Date.now() < busyUntil.current) return
+      play(strength > HARD_PULL ? TWANG : SWAY)
+    },
+    [play]
+  )
+
+  // Waving him about does what shaking the phone does, also on iPhones.
+  const wave = useCallback(() => {
+    if (Date.now() < busyUntil.current) return
+    pulled.current = ''
+    play(DIZZY, 'dizzy')
+  }, [play])
+
   // Shaking the phone makes him dizzy. iOS only reports motion after a
   // permission prompt, which we deliberately don't show.
   useEffect(() => {
@@ -210,5 +252,5 @@ export function useReactions(onGlitch: (strong: boolean) => void) {
     return () => window.removeEventListener('devicemotion', onMotion)
   }, [play, setSleeping])
 
-  return { frame, shake, asleep, poke, rub }
+  return { frame, shake, asleep, poke, rub, pull, release, wave }
 }

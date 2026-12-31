@@ -20,6 +20,8 @@ services:
       - GEMINI_MODEL=${GEMINI_MODEL}
       - GEMINI_EMBEDDING_MODEL=${GEMINI_EMBEDDING_MODEL}
       - ADMIN_TOKEN=${ADMIN_TOKEN}
+      # Only needed where api.telegram.org is blocked.
+      - TELEGRAM_API_BASE=${TELEGRAM_API_BASE:-https://api.telegram.org}
     depends_on:
       postgres:
         condition: service_healthy

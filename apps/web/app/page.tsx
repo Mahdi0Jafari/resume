@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import LandingHome from '@/components/landing/LandingHome'
+import { getLanding } from '@/lib/landing'
+
+// Served prebuilt; changes made in the panel show up within a minute or so.
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: {
@@ -30,6 +34,6 @@ export const viewport: Viewport = {
   themeColor: '#f9efe0',
 }
 
-export default function Home() {
-  return <LandingHome />
+export default async function Home() {
+  return <LandingHome landing={await getLanding()} />
 }

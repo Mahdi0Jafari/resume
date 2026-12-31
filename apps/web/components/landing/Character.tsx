@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { usePull } from '@/components/landing/usePull'
 import { useReactions, type Spot } from '@/components/landing/useReactions'
 
 export type Eyes = 'open' | 'closed' | 'wide' | 'think' | 'smile' | 'laugh'
@@ -10,8 +11,8 @@ const EYES: Eyes[] = ['open', 'closed', 'wide', 'think', 'smile', 'laugh']
 const MOUTHS: Mouth[] = ['rest', 'a', 'e', 'o', 'smile', 'laugh']
 
 // Placement inside the 550×700 bust frame (percentages), taken from the rig.
-const EYES_BOX = { left: '33.113%', top: '21.261%', width: '33.545%' }
-const MOUTH_BOX = { left: '34.558%', top: '30.269%', width: '30.091%' }
+export const EYES_BOX = { left: '33.113%', top: '21.261%', width: '33.545%' }
+export const MOUTH_BOX = { left: '34.558%', top: '30.269%', width: '30.091%' }
 
 // Touchable areas of the same frame.
 const SPOTS: { spot: Spot; label: string; box: Record<string, string> }[] = [
@@ -23,13 +24,23 @@ const SPOTS: { spot: Spot; label: string; box: Record<string, string> }[] = [
 
 const src = (name: string) => `/images/character/${name}.webp`
 
-type Props = { eyes: Eyes; mouth: Mouth; onGlitch: (strong: boolean) => void }
+type Props = {
+  eyes: Eyes
+  mouth: Mouth
+  onGlitch: (strong: boolean) => void
+  /** The visitor's note in his breast pocket; `answered` lifts it out a little. */
+  note: 'none' | 'kept' | 'answered'
+  noteRef: RefObject<HTMLSpanElement | null>
+  onNote: () => void
+}
 
-/** Layered paper-cut bust: blinks, leans toward the pointer, and can be tickled. */
-export default function Character({ eyes, mouth, onGlitch }: Props) {
+/** Layered paper-cut bust: blinks, leans toward the pointer, and can be tickled and pulled about. */
+export default function Character({ eyes, mouth, onGlitch, note, noteRef, onNote }: Props) {
   const bustRef = useRef<HTMLDivElement>(null)
   const [blink, setBlink] = useState(false)
-  const { frame, shake, asleep, poke, rub } = useReactions(onGlitch)
+  const pullRef = useRef<HTMLDivElement>(null)
+  const { frame, shake, asleep, poke, rub, pull, release, wave } = useReactions(onGlitch)
+  usePull(pullRef, { onPull: pull, onRelease: release, onWave: wave })
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -69,6 +80,7 @@ export default function Character({ eyes, mouth, onGlitch }: Props) {
     blink && (face.eyes === 'open' || face.eyes === 'think') ? 'closed' : face.eyes
 
   return (
+    <div ref={pullRef} className="character-pull">
     <div
       className={`character-body${shake ? ` is-${shake}` : ''}${dozing ? ' is-asleep' : ''}`}
     >
@@ -99,6 +111,11 @@ export default function Character({ eyes, mouth, onGlitch }: Props) {
         ))}
       </div>
       {/* eslint-enable @next/next/no-img-element */}
+      <span className={`pocket-note is-${note}`}>
+        <span ref={noteRef} className="pocket-paper">
+          <span className="pocket-shade" />
+        </span>
+      </span>
     </div>
       {SPOTS.map(({ spot, label, box }) => (
         <button
@@ -113,6 +130,15 @@ export default function Character({ eyes, mouth, onGlitch }: Props) {
           }
         />
       ))}
+      {note !== 'none' && (
+        <button
+          type="button"
+          aria-label={note === 'answered' ? 'Read my answer' : 'Open our notes'}
+          className="character-spot pocket-spot"
+          onClick={onNote}
+        />
+      )}
+    </div>
     </div>
   )
 }

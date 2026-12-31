@@ -59,3 +59,7 @@ class SiteSetting(Base):
     key = Column(String, primary_key=True, index=True) # e.g. "owner_bio", "persona_tone"
     value = Column(Text, nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+from app.models.notes import (  # noqa: E402,F401
+    AdminSession, NoteMessage, NoteThread, TelegramSettings,
+)

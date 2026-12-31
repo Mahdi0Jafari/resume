@@ -24,6 +24,11 @@ async def sync_github_projects(db: AsyncSession) -> dict:
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             response = await client.get(url, headers=headers)
+            if response.status_code == 401 and "Authorization" in headers:
+                # An expired token shouldn't stop us: these repos are public anyway.
+                logger.warning("GitHub refused GITHUB_TOKEN; continuing without it.")
+                del headers["Authorization"]
+                response = await client.get(url, headers=headers)
             response.raise_for_status()
             repos = response.json()
 
